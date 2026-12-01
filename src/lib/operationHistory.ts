@@ -98,17 +98,19 @@ export function buildHistoryRows(
         tipo: 'cambio_estado' as const,
         modalidad: 'none' as const,
         fechaIso: h.fecha_hora,
-        placaId: null,
-        serie: '',
-        posicion: '',
-        servicio: match?.[2] ?? '',
-        caja: match?.[1] ?? '',
+        placaId: h.placa_id,
+        ...(h.placa_id
+          ? placaFields(h.placa_id)
+          : { serie: '', posicion: '', servicio: match?.[2] ?? '', caja: match?.[1] ?? '' }),
         proceso: '',
         operador: h.usuario || h.operador,
-        detalle: [
-          h.estado_anterior && h.estado_nuevo ? `${h.estado_anterior} → ${h.estado_nuevo}` : '',
-          h.observaciones,
-        ].filter(Boolean).join(' · '),
+        detalle:
+          h.estado_nuevo === 'completado' && h.placa_id
+            ? 'Placa completada via QR'
+            : [
+                h.estado_anterior && h.estado_nuevo ? `${h.estado_anterior} → ${h.estado_nuevo}` : '',
+                h.observaciones,
+              ].filter(Boolean).join(' · '),
       };
     });
 

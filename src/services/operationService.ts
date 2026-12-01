@@ -491,3 +491,20 @@ export async function insertHistorial(input: HistorialInput): Promise<void> {
   });
   if (error) throw new Error('No se pudo registrar en el historial.');
 }
+
+// =========================================================
+// PLACAS COMPLETADAS
+// =========================================================
+
+export async function listPlacasCompletadasIds(produccionId: string): Promise<Set<string>> {
+  const rows = await fetchAllPages<{ placa_id: string }>(
+    (from, to) =>
+      supabase
+        .from('placa_completados')
+        .select('placa_id')
+        .eq('produccion_id', produccionId)
+        .range(from, to),
+    'No se pudieron cargar las placas completadas.',
+  );
+  return new Set(rows.map((r) => r.placa_id));
+}

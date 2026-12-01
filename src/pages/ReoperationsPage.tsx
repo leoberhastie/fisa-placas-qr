@@ -13,7 +13,7 @@ import { FilterInput, FilterSelect } from '@/components/filters/FilterControls';
 import { ExportMenu } from '@/components/export/ExportMenu';
 import { useAuth } from '@/context/AuthContext';
 import { useProductionSelection } from '@/context/ProductionSelectionContext';
-import { listRecuperacionesByProduction, cerrarReoperacionManual, anularReoperacionesPlaca } from '@/services/operationService';
+import { listRecuperacionesByProduction, cerrarReoperacionManual, anularReoperacionesPlaca, listPlacasCompletadasIds } from '@/services/operationService';
 import { fetchReoperacionesWithPlaca, type ReoperationWithPlaca } from '@/services/metricsService';
 import { useProductions } from '@/hooks/useProductions';
 import { exportExcel, exportPdf, type ExportColumn } from '@/lib/exportFiles';
@@ -54,6 +54,7 @@ interface Filters {
   proceso: string;
   estado: string;
   operador: string;
+  completada: string;
   fechaInicial: string;
   fechaFinal: string;
 }
@@ -67,6 +68,7 @@ const EMPTY_FILTERS: Filters = {
   proceso: '',
   estado: '',
   operador: '',
+  completada: '',
   fechaInicial: '',
   fechaFinal: '',
 };
@@ -104,6 +106,7 @@ export function ReoperationsPage({ onNavigate }: ScreenProps) {
   const { productions } = useProductions();
   const [reoperaciones, setReoperaciones] = useState<ReoperationWithPlaca[]>([]);
   const [recuperaciones, setRecuperaciones] = useState<Awaited<ReturnType<typeof listRecuperacionesByProduction>>>([]);
+  const [completadasIds, setCompletadasIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -112,9 +115,14 @@ export function ReoperationsPage({ onNavigate }: ScreenProps) {
     setLoading(true);
     setError(null);
     try {
-      const [nextReoperations, nextRecuperaciones] = await Promise.all([fetchReoperacionesWithPlaca(selectedProductionId), listRecuperacionesByProduction(selectedProductionId)]);
+      const [nextReoperations, nextRecuperaciones, nextCompletadas] = await Promise.all([
+        fetchReoperacionesWithPlaca(selectedProductionId),
+        listRecuperacionesByProduction(selectedProductionId),
+        listPlacasCompletadasIds(selectedProductionId),
+      ]);
       setReoperaciones(nextReoperations);
       setRecuperaciones(nextRecuperaciones);
+      setCompletadasIds(nextCompletadas);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No se pudieron cargar las reoperaciones.');
     } finally {
@@ -171,8 +179,13 @@ export function ReoperationsPage({ onNavigate }: ScreenProps) {
       .filter((r) => !filters.proceso || r.proceso === filters.proceso)
       .filter((r) => !filters.estado || r.estado === filters.estado)
       .filter((r) => !filters.operador || r.operador === filters.operador)
+      .filter((r) => {
+        if (filters.completada === 'si') return r.placaId !== null && completadasIds.has(r.placaId);
+        if (filters.completada === 'no') return r.placaId === null || !completadasIds.has(r.placaId);
+        return true;
+      })
       .filter((r) => isWithinDateRange(r.fechaIso, filters.fechaInicial, filters.fechaFinal));
-  }, [allRows, filters]);
+  }, [allRows, filters, completadasIds]);
 
   const totalReoperaciones = allRows.length;
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
@@ -355,6 +368,16 @@ export function ReoperationsPage({ onNavigate }: ScreenProps) {
             onChange={(v) => updateFilters({ ...filters, operador: v })}
             options={[{ value: '', label: 'Todos los operadores' }, ...options.operadores.map((o) => ({ value: o, label: o }))]}
           />
+          <FilterSelect
+            label="Placa completada"
+            value={filters.completada}
+            onChange={(v) => updateFilters({ ...filters, completada: v })}
+            options={[
+              { value: '', label: 'Todas' },
+              { value: 'si', label: 'Solo completadas' },
+              { value: 'no', label: 'Sin completar' },
+            ]}
+          />
           <FilterInput type="date" label="Fecha inicial" value={filters.fechaInicial} onChange={(v) => updateFilters({ ...filters, fechaInicial: v })} />
           <FilterInput type="date" label="Fecha final" value={filters.fechaFinal} onChange={(v) => updateFilters({ ...filters, fechaFinal: v })} />
         </div>
@@ -424,6 +447,8 @@ function describeFilters(filters: Filters): string[] {
   if (filters.proceso) parts.push(`Proceso ${filters.proceso}`);
   if (filters.estado) parts.push(`Estado ${ESTADO_TEXT[filters.estado] ?? filters.estado}`);
   if (filters.operador) parts.push(`Operador ${filters.operador}`);
+  if (filters.completada === 'si') parts.push('Solo placas completadas');
+  if (filters.completada === 'no') parts.push('Solo placas sin completar');
   if (filters.fechaInicial) parts.push(`Desde ${filters.fechaInicial}`);
   if (filters.fechaFinal) parts.push(`Hasta ${filters.fechaFinal}`);
   return parts;

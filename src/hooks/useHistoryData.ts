@@ -36,7 +36,12 @@ export function useHistoryData(produccionId: string | null) {
         listHistorialByProduction(produccionId),
       ]);
       const placaIds = Array.from(
-        new Set([...reop, ...recup].map((r) => r.placa_id).filter((id): id is string => Boolean(id))),
+        new Set(
+          [...reop, ...recup]
+            .map((r) => r.placa_id)
+            .concat(hist.map((h) => h.placa_id))
+            .filter((id): id is string => Boolean(id)),
+        ),
       );
       const placasReferenciadas = await listPlacasByIds(produccionId, placaIds);
       if (requestId !== requestIdRef.current) return;
