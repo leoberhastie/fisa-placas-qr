@@ -17,6 +17,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useProductionSelection } from '@/context/ProductionSelectionContext';
 import { useProductionData } from '@/hooks/useProductionData';
 import { useQrScanner } from '@/hooks/useQrScanner';
+import { useHardwareScanner } from '@/hooks/useHardwareScanner';
 import { parseQrContent } from '@/services/qrService';
 import { loadQrReaderConfig, playBeep, vibrate, type QrReaderConfig } from '@/lib/qrConfig';
 import { findPlaca } from '@/services/operationService';
@@ -126,6 +127,12 @@ export function CompletadoQrPage({ onNavigate }: ScreenProps) {
     enabled: true,
     locked: modalLock,
     cameraFacing: qrConfig.cameraFacing,
+  });
+
+  useHardwareScanner({
+    enabled: qrConfig.hardwareScannerEnabled,
+    locked: modalLock,
+    onScan: handleScan,
   });
 
   const closeModal = useCallback(() => {

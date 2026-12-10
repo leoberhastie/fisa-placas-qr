@@ -17,8 +17,9 @@
 - **Stack:** Vite + React + JSX, Tailwind CSS, Lucide React icons, `@/` path alias → `src/`.
 - **Post-login flow:** Modal forces production selection + operator/manager name entry before app access.
 - **Screens:** Production management, Reoperations, Boxes, History, Manager Dashboard, Reports, Settings, QR Reader — all connected to real DB data scoped to active production.
-- **Settings page** displays operator/manager name from session context.
+- **Settings page** displays operator/manager name from session context; includes "Configuración del lector" section with toggle for physical scanner.
 - **Camera-permission help pattern:** QR screens show a collapsible help block ("¿No aparece el aviso para permitir la cámara?") with auto-detected app URL + "Copiar" button, Chrome flags steps, secure-context notice.
+- **User manual** (in-app) documents workflows incl. physical scanner setup (HID mode, enable in Ajustes, disable when unused).
 
 ## Decisions, constraints & rationale
 
@@ -27,12 +28,12 @@
 - **All records belong to a production** via `produccion_id` FK.
 - **Phase 2 complete:** DB schema, types, services, production UI, post-login modal, and all screens wired to real data.
 - **Camera-permission fallback (implemented):** QR screens and user manual document Chrome flag flow (`chrome://flags/#unsafely-treat-insecure-origin-as-secure`). Reusable help component; Firefox/Safari unsupported for workaround.
-- **Planned: physical barcode/QR scanner support (HID keyboard mode).** Scanners act as keyboards (fast typing + Enter suffix). Implementation approach agreed: global keyboard listener in Lector QR and Completado QR screens feeding scanned content through the existing camera pipeline (`parseQrContent` → plate lookup → reoperación/recuperación registration, with beep + vibration confirmation); active even when manual mode is visible; no DB changes needed; works over plain HTTP; note to be added to user manual. Not yet implemented.
+- **Physical barcode/QR scanner support (implemented):** HID keyboard-mode scanners (fast typing + Enter suffix). Reusable hook with global keyboard listener feeding scanned content through existing camera pipeline (`parseQrContent` → plate lookup → reoperación/recuperación registration, beep + vibration). Active in Lector QR and Completado QR screens (auto and manual modes); ignores input when modals/panels open. **Gated by opt-in toggle** in Settings → "Lector físico (USB/Bluetooth)" (off by default, per user request to not listen unnecessarily); toggle persists per device, visible to admin only (Settings is admin-only). No DB changes; works over plain HTTP.
 - **Build status:** Typecheck and build pass clean.
 
 ## Open questions & assumptions
 
-- **Next phase (not yet started):** Real Excel import, real QR code reading, manual series registration, report export to PDF/Excel, physical scanner integration (pending user confirmation to implement).
-- Excel import, QR scanning currently have UI but may use placeholder/mock logic.
+- **Remaining pending features:** real Excel import, manual series registration, report export to PDF/Excel. Excel import and QR scanning have UI but may still use placeholder/mock logic.
 - Assumption: Supabase project/credentials configured in environment.
 - Assumption: deployments may run over plain HTTP on LAN; Chrome is primary browser (camera-permission guidance assumes this).
+- Toggle-per-device storage mechanism assumed adequate (localStorage/session-style); exact persistence not user-confirmed.

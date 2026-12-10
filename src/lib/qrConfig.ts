@@ -7,6 +7,7 @@ export interface QrReaderConfig {
   autoScanDelayMs: number;
   soundEnabled: boolean;
   vibrationEnabled: boolean;
+  hardwareScannerEnabled: boolean;
 }
 
 export const DEFAULT_QR_CONFIG: QrReaderConfig = {
@@ -15,6 +16,7 @@ export const DEFAULT_QR_CONFIG: QrReaderConfig = {
   autoScanDelayMs: 3000,
   soundEnabled: true,
   vibrationEnabled: true,
+  hardwareScannerEnabled: false,
 };
 
 const STORAGE_KEY = 'reoperaciones.qrReaderConfig';
@@ -29,7 +31,8 @@ function isConfig(value: unknown): value is QrReaderConfig {
     v.autoScanDelayMs >= 1000 &&
     v.autoScanDelayMs <= 10000 &&
     typeof v.soundEnabled === 'boolean' &&
-    typeof v.vibrationEnabled === 'boolean'
+    typeof v.vibrationEnabled === 'boolean' &&
+    typeof v.hardwareScannerEnabled === 'boolean'
   );
 }
 

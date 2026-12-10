@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Camera, Keyboard, Volume2, Vibrate, Zap, ZapOff } from 'lucide-react';
+import { Camera, Keyboard, ScanBarcode, Volume2, Vibrate, Zap, ZapOff } from 'lucide-react';
 import {
   loadQrReaderConfig,
   saveQrReaderConfig,
@@ -155,6 +155,17 @@ export function QrReaderConfigSection() {
             </div>
             <Toggle checked={config.vibrationEnabled} onChange={(v) => update('vibrationEnabled', v)} />
           </div>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <ScanBarcode className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium text-foreground/80">Lector físico (USB/Bluetooth)</span>
+            </div>
+            <Toggle checked={config.hardwareScannerEnabled} onChange={(v) => update('hardwareScannerEnabled', v)} />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Actívalo solo cuando conectes una pistola de escaneo: la aplicación escuchará lo que escanea y lo
+            procesará igual que la cámara. Funciona también sin HTTPS.
+          </p>
           <button
             type="button"
             onClick={testSound}

@@ -237,6 +237,32 @@ const SECTIONS: SectionDef[] = [
           </p>
         </div>
         <div className="rounded-lg border border-accent/30 bg-accent/10 px-4 py-3 text-sm">
+          <p className="font-semibold text-foreground">Lector físico de códigos (pistola USB/Bluetooth)</p>
+          <p className="mt-1 text-muted-foreground">
+            También puede usar una <strong className="text-foreground">pistola lectora</strong> de códigos de
+            barras o QR en lugar de la cámara. El lector se conecta por USB o Bluetooth y actúa como un
+            teclado: al escanear, "escribe" el contenido del código y la aplicación lo procesa igual que una
+            lectura con cámara.
+          </p>
+          <ol className="ml-4 mt-2 list-decimal space-y-1 text-muted-foreground">
+            <li>
+              Conecte la pistola al dispositivo (USB o Bluetooth). La mayoría funciona sin configuración, en
+              modo <strong className="text-foreground">HID / teclado</strong>.
+            </li>
+            <li>
+              Active la opción <strong className="text-foreground">Lector físico (USB/Bluetooth)</strong> en
+              Ajustes, dentro de Configuración del lector. Déjela desactivada cuando no use la pistola, para
+              que la aplicación no esté escuchando.
+            </li>
+            <li>Abra el Lector QR (o Completado QR) y escanee el código de la placa con la pistola.</li>
+            <li>La placa se muestra y se registra el movimiento igual que con la cámara.</li>
+          </ol>
+          <p className="mt-2 text-muted-foreground">
+            Ventajas: no necesita cámara ni permisos, y funciona incluso en servidores sin HTTPS. Compatibilidad:
+            la pistola debe leer el mismo tipo de código que está impreso en la placa (QR o código de barras).
+          </p>
+        </div>
+        <div className="rounded-lg border border-accent/30 bg-accent/10 px-4 py-3 text-sm">
           <p className="font-semibold text-foreground">Permisos de cámara sin HTTPS</p>
           <p className="mt-1 text-muted-foreground">
             Los navegadores solo permiten usar la cámara en sitios seguros (HTTPS) o en localhost. Si la

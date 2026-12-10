@@ -23,6 +23,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useProductionSelection } from '@/context/ProductionSelectionContext';
 import { useProductionData } from '@/hooks/useProductionData';
 import { useQrScanner } from '@/hooks/useQrScanner';
+import { useHardwareScanner } from '@/hooks/useHardwareScanner';
 import { parseQrContent } from '@/services/qrService';
 import { loadQrReaderConfig, playBeep, vibrate, type QrReaderConfig } from '@/lib/qrConfig';
 import {
@@ -135,6 +136,12 @@ export function QrReaderPage({ onNavigate }: ScreenProps) {
     enabled: mode === 'auto',
     locked: modalLock || batchOpen || closeBoxOpen,
     cameraFacing: qrConfig.cameraFacing,
+  });
+
+  useHardwareScanner({
+    enabled: qrConfig.hardwareScannerEnabled,
+    locked: modalLock || batchOpen || closeBoxOpen,
+    onScan: handleScan,
   });
 
   const closeModal = useCallback(() => {
