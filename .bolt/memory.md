@@ -18,21 +18,21 @@
 - **Post-login flow:** Modal forces production selection + operator/manager name entry before app access.
 - **Screens:** Production management, Reoperations, Boxes, History, Manager Dashboard, Reports, Settings, QR Reader — all connected to real DB data scoped to active production.
 - **Settings page** displays operator/manager name from session context.
-- **Camera-permission help pattern:** QR Reader and Completado QR screens show a collapsible help block ("¿No aparece el aviso para permitir la cámara?") when camera fails — includes auto-detected app URL with a "Copiar" button, Chrome flags steps, secure-context green notice when on HTTPS/localhost.
+- **Camera-permission help pattern:** QR screens show a collapsible help block ("¿No aparece el aviso para permitir la cámara?") with auto-detected app URL + "Copiar" button, Chrome flags steps, secure-context notice.
 
 ## Decisions, constraints & rationale
 
-- **Database:** Supabase with relational structure — 7 tables: `productions`, `placas`, `reoperaciones`, `recuperaciones`, `historial_operaciones`, `importaciones` (plus procesos as enum/constants).
-- **Persistence:** Real Supabase storage; RLS enabled on all tables; no critical data in localStorage only. Data survives page reload.
-- **Uniqueness rule:** `(produccion_id, serie, posicion)` must be unique — a serie can have DELANTERA and TRASERA plates but no duplicates.
-- **All records belong to a production** via `produccion_id` foreign key.
-- **Phase 2 complete:** DB schema, types, services, production UI, post-login modal, and screen connections (Reoperations, Manager Dashboard, Reports, QR Reader, Settings) all wired to real data.
-- **Camera-permission fallback (implemented):** For HTTP (non-SSL) deployments, QR screens and the user manual document the Chrome flag flow (`chrome://flags/#unsafely-treat-insecure-origin-as-secure` + server URL + Relaunch). Help block is a reusable component; manual has a dedicated "Permisos de cámara sin HTTPS" section. Firefox/Safari noted as unsupported for this workaround.
+- **Database:** Supabase — 7 tables: `productions`, `placas`, `reoperaciones`, `recuperaciones`, `historial_operaciones`, `importaciones` (+ procesos as enum/constants). RLS enabled; data survives reloads.
+- **Uniqueness rule:** `(produccion_id, serie, posicion)` unique — a serie may have DELANTERA and TRASERA plates but no duplicates.
+- **All records belong to a production** via `produccion_id` FK.
+- **Phase 2 complete:** DB schema, types, services, production UI, post-login modal, and all screens wired to real data.
+- **Camera-permission fallback (implemented):** QR screens and user manual document Chrome flag flow (`chrome://flags/#unsafely-treat-insecure-origin-as-secure`). Reusable help component; Firefox/Safari unsupported for workaround.
+- **Planned: physical barcode/QR scanner support (HID keyboard mode).** Scanners act as keyboards (fast typing + Enter suffix). Implementation approach agreed: global keyboard listener in Lector QR and Completado QR screens feeding scanned content through the existing camera pipeline (`parseQrContent` → plate lookup → reoperación/recuperación registration, with beep + vibration confirmation); active even when manual mode is visible; no DB changes needed; works over plain HTTP; note to be added to user manual. Not yet implemented.
 - **Build status:** Typecheck and build pass clean.
 
 ## Open questions & assumptions
 
-- **Next phase (not yet started):** Real Excel import, real QR code reading, manual series registration, report export to PDF/Excel.
+- **Next phase (not yet started):** Real Excel import, real QR code reading, manual series registration, report export to PDF/Excel, physical scanner integration (pending user confirmation to implement).
 - Excel import, QR scanning currently have UI but may use placeholder/mock logic.
-- Assumption: Supabase project/credentials are configured in environment.
-- Assumption: production deployments may run over plain HTTP on LAN; camera-permission guidance assumes Chrome as primary browser.
+- Assumption: Supabase project/credentials configured in environment.
+- Assumption: deployments may run over plain HTTP on LAN; Chrome is primary browser (camera-permission guidance assumes this).
