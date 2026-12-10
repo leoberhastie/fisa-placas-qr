@@ -236,6 +236,41 @@ const SECTIONS: SectionDef[] = [
             Esta función usa la misma lógica de cierre que la sección de Cajas, por lo que el resultado es idéntico: ambas pantallas reflejan los cambios al instante.
           </p>
         </div>
+        <div className="rounded-lg border border-accent/30 bg-accent/10 px-4 py-3 text-sm">
+          <p className="font-semibold text-foreground">Permisos de cámara sin HTTPS</p>
+          <p className="mt-1 text-muted-foreground">
+            Los navegadores solo permiten usar la cámara en sitios seguros (HTTPS) o en localhost. Si la
+            aplicación corre en un servidor <strong className="text-foreground">sin certificado SSL</strong>, es
+            posible que el navegador ni siquiera muestre el botón para permitir la cámara. En Google Chrome se
+            puede resolver así:
+          </p>
+          <ol className="ml-4 mt-2 list-decimal space-y-1 text-muted-foreground">
+            <li>
+              Abra una pestaña nueva y navegue a{' '}
+              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">
+                chrome://flags/#unsafely-treat-insecure-origin-as-secure
+              </code>
+            </li>
+            <li>
+              En el campo de texto escriba la dirección raíz del servidor donde corre la aplicación, por
+              ejemplo{' '}
+              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">
+                http://192.168.1.50:5173
+              </code>{' '}
+              (use la dirección real de su servidor).
+            </li>
+            <li>Seleccione <strong className="text-foreground">Enabled</strong> en el menú desplegable de la derecha.</li>
+            <li>
+              Pulse <strong className="text-foreground">Relaunch</strong> (aparece en la parte inferior) para
+              reiniciar Chrome. Todos los sitios en esa lista se tratarán como seguros y la cámara funcionará.
+            </li>
+            <li>Vuelva a abrir la aplicación y acepte el permiso de cámara cuando el navegador lo solicite.</li>
+          </ol>
+          <p className="mt-2 text-muted-foreground">
+            En Firefox y Safari esta opción no existe: la cámara solo funciona con HTTPS o en localhost, por lo
+            que se recomienda usar Chrome o instalar un certificado SSL en el servidor.
+          </p>
+        </div>
         <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
           <p className="font-semibold text-foreground">Quitar reoperaciones</p>
           <p className="mt-1">

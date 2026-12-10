@@ -10,6 +10,7 @@ import {
   ScanLine,
 } from 'lucide-react';
 import { CompletadoInfoModal } from '@/components/completado/CompletadoInfoModal';
+import { CameraPermissionHelp } from '@/components/qr/CameraPermissionHelp';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { useAuth } from '@/context/AuthContext';
@@ -205,6 +206,7 @@ export function CompletadoQrPage({ onNavigate }: ScreenProps) {
             </div>
           </div>
         )}
+        <CameraPermissionHelp />
 
         <div className="flex flex-col items-center gap-3">
           <div

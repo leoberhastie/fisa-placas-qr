@@ -15,6 +15,7 @@ import {
   ZapOff,
 } from 'lucide-react';
 import { PlacaInfoModal, type PlacaInfo } from '@/components/qr/PlacaInfoModal';
+import { CameraPermissionHelp } from '@/components/qr/CameraPermissionHelp';
 import { BatchReoperationPanel } from '@/components/qr/BatchReoperationPanel';
 import { BoxClosePanel } from '@/components/qr/BoxClosePanel';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -329,6 +330,7 @@ export function QrReaderPage({ onNavigate }: ScreenProps) {
               </div>
             </div>
           )}
+          <CameraPermissionHelp />
 
           <div className="flex flex-col items-center gap-3">
             <div
