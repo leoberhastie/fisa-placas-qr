@@ -108,8 +108,11 @@ export async function listServiceBoxes(produccionId: string, servicio: string): 
     p_produccion_id: produccionId,
     p_servicio: servicio,
   });
-  if (error || !Array.isArray(data)) throw new Error('No se pudieron cargar las cajas del servicio.');
-  return data.map((row) => ({
+  if (error) throw new Error('No se pudieron cargar las cajas del servicio.');
+  // La función devuelve todas las cajas empaquetadas en una sola fila jsonb,
+  // para no heredar el tope de 1000 filas por respuesta de la API.
+  const rows = Array.isArray(data) ? data : [];
+  return rows.map((row) => ({
     numero_caja: String(row.numero_caja),
     placas: Number(row.placas),
     placas_reoperadas: Number(row.placas_reoperadas),
