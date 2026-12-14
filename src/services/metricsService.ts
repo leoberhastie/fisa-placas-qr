@@ -232,8 +232,11 @@ export async function fetchServiceMetrics(produccionId: string): Promise<Service
 
 export async function fetchBoxMetrics(produccionId: string): Promise<BoxMetricRow[]> {
   const { data, error } = await supabase.rpc('get_box_metrics', { p_produccion_id: produccionId });
-  if (error || !Array.isArray(data)) throw new Error('No se pudieron cargar las métricas de cajas.');
-  return data.map((row: Record<string, unknown>) => ({
+  if (error) throw new Error('No se pudieron cargar las métricas de cajas.');
+  // La función devuelve todas las cajas empaquetadas en una sola fila jsonb,
+  // para no heredar el tope de 1000 filas por respuesta de la API.
+  const rows = (Array.isArray(data) ? data : []) as Record<string, unknown>[];
+  return rows.map((row: Record<string, unknown>) => ({
     key: String(row.key),
     servicio: String(row.servicio),
     caja: String(row.numero_caja),
